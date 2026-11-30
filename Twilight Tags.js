@@ -2,7 +2,7 @@
 // @name         Twilight Tags
 // @description  Fetches tags, source URL, stats, original description, and direct images from Philomena-based boorus
 // @author       PixelSpark987 - https://is.gd/PS987
-// @version      2026-11-30_02
+// @version      2026-11-30_03
 // @icon         https://cdn.twibooru.org/favicon.svg
 // @downloadURL  https://raw.githubusercontent.com/PixelSpark987/Twilight-Tags/refs/heads/main/Twilight%20Tags.js
 // @updateURL    https://raw.githubusercontent.com/PixelSpark987/Twilight-Tags/refs/heads/main/Twilight%20Tags.js
@@ -1140,6 +1140,13 @@
                         metadataTags = metadataTags.filter(tag => !/^[a-z0-9]+\s+import$/i.test(tag.trim()));
 
                         const isFromTantabus = siteInfo.domain === 'tantabus.ai';
+
+                        if (isFromTantabus) {
+                            if (!tags.some(tag => tag.toLowerCase() === 'ai content')) {
+                                tags.push('ai content');
+                            }
+                        }
+
                         const isAiImage = isFromTantabus || tags.some(tag => {
                             const lower = tag.toLowerCase();
                             return lower === 'ai generated' || lower.startsWith('generator:') || lower.startsWith('ai model:') || lower === 'machine learning generated';
