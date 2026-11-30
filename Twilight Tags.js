@@ -2,7 +2,7 @@
 // @name         Twilight Tags
 // @description  Fetches tags, source URL, stats, original description, and direct images from Philomena-based boorus
 // @author       PixelSpark987 - https://is.gd/PS987
-// @version      2026-11-25_02
+// @version      2026-11-30_02
 // @icon         https://cdn.twibooru.org/favicon.svg
 // @downloadURL  https://raw.githubusercontent.com/PixelSpark987/Twilight-Tags/refs/heads/main/Twilight%20Tags.js
 // @updateURL    https://raw.githubusercontent.com/PixelSpark987/Twilight-Tags/refs/heads/main/Twilight%20Tags.js
@@ -100,7 +100,9 @@
         TEXT_PLACEHOLDER_INPUT: 'Paste a post URL',
         TEXT_ERROR_INVALID_URL: 'Invalid URL',
         TEXT_ERROR_SAME_HOST: 'Same Host',
-        TEXT_ERROR_ALREADY_EXISTS: 'Image already exists'
+        TEXT_ERROR_ALREADY_EXISTS: 'Image already exists',
+        TEXT_ERROR_ALREADY_IMPORTED: 'Already imported',
+        TEXT_ALERT_ALREADY_IMPORTED: 'This post looks like an existing import rather than the original upload. Please import from the original source post instead so stats and tags stay accurate.'
     };
     // ==========================================
 
@@ -188,6 +190,64 @@
             }
         }
         return null;
+    }
+
+    function clearSourceRemoveButtons() {
+        let safetyCounter = 0;
+        const maxClicks = 50;
+
+        while (safetyCounter < maxClicks) {
+            const sourceFields = Array.from(document.querySelectorAll('.flex.field'));
+            const matchingField = sourceFields.find(field => {
+                const hasSourceInput = field.querySelector('input[type="url"][name="post[sources][]"], input[name="post[sources][]"]');
+                const removeBtn = Array.from(field.querySelectorAll('button')).find(btn => btn.textContent.trim().toLowerCase() === 'remove');
+                return Boolean(hasSourceInput && removeBtn);
+            });
+
+            if (!matchingField) {
+                break;
+            }
+
+            const removeBtn = Array.from(matchingField.querySelectorAll('button')).find(btn => btn.textContent.trim().toLowerCase() === 'remove');
+            if (!removeBtn) {
+                break;
+            }
+
+            removeBtn.click();
+            safetyCounter++;
+        }
+    }
+
+    function clearTagsAndDescription() {
+        clearSourceRemoveButtons();
+
+        const clearBtn = document.getElementById('tagsinput-clear');
+        if (clearBtn) {
+            clearBtn.click();
+        }
+
+        const selectorsToClear = [
+            plainInputSelector,
+            fancyInputSelector,
+            descriptionSelector
+        ];
+
+        selectorsToClear.forEach(selector => {
+            const elements = document.querySelectorAll(selector);
+            elements.forEach(el => {
+                el.value = '';
+                el.dispatchEvent(new Event('input', { bubbles: true }));
+                el.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+        });
+
+        const fancyTagChips = document.querySelectorAll('.js-taginput-fancy .tag a, .fancy-tag-upload .tag a');
+        fancyTagChips.forEach(closeLink => {
+            closeLink.click();
+        });
+
+        fetchedTagsStore = [];
+        fetchedMetadataTagsStore = [];
     }
 
     function clearAllFormInputs() {
@@ -994,6 +1054,8 @@
             e.preventDefault();
             e.stopPropagation();
 
+            clearTagsAndDescription();
+
             const siteInfo = parseSiteUrl(input.value);
 
             if (!siteInfo) {
@@ -1026,6 +1088,18 @@
 
                         if (doc.title && doc.title.includes('Just a moment')) {
                             alert(`Cloudflare challenge detected! Please open ${siteInfo.domain} in a new tab to complete clearance, then try again.`);
+                            return;
+                        }
+
+                        const statsData = extractStatsAndDescription(doc, siteInfo.domain);
+                        const pageRawText = doc.body?.textContent || '';
+
+                        if (
+                            (statsData.originalDescription && statsData.originalDescription.includes('Twilight Tags - Stats')) ||
+                            pageRawText.includes('Twilight Tags - Stats')
+                        ) {
+                            triggerErrorUI(input, CONFIG.TEXT_ERROR_ALREADY_IMPORTED);
+                            alert(CONFIG.TEXT_ALERT_ALREADY_IMPORTED);
                             return;
                         }
 
@@ -1066,13 +1140,6 @@
                         metadataTags = metadataTags.filter(tag => !/^[a-z0-9]+\s+import$/i.test(tag.trim()));
 
                         const isFromTantabus = siteInfo.domain === 'tantabus.ai';
-
-                        if (isFromTantabus) {
-                            if (!tags.some(tag => tag.toLowerCase() === 'ai content')) {
-                                tags.push('ai content');
-                            }
-                        }
-
                         const isAiImage = isFromTantabus || tags.some(tag => {
                             const lower = tag.toLowerCase();
                             return lower === 'ai generated' || lower.startsWith('generator:') || lower.startsWith('ai model:') || lower === 'machine learning generated';
@@ -1136,8 +1203,6 @@
 
                         const directImageUrl = extractDirectImageUrl(doc, siteInfo.fullUrl);
                         fetchedImageUrlStore = directImageUrl || '';
-
-                        const statsData = extractStatsAndDescription(doc, siteInfo.domain);
 
                         if (fillTags(tags)) {
                             fillSourceUrl(siteInfo.fullUrl);
@@ -1234,7 +1299,7 @@
                 window.open(targetUrl, '_blank');
             }, true);
 
-            listDiv.appendChild(listLink);
+            listDiv.appendChild(itemLink);
             blockContent.appendChild(listDiv);
         });
 
