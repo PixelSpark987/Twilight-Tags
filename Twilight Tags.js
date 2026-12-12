@@ -2,7 +2,7 @@
 // @name         Twilight Tags
 // @description  Fetches tags, source URL, stats, original description, and direct images from Philomena-based boorus
 // @author       PixelSpark987 - https://is.gd/PS987
-// @version      2026-11-30_03
+// @version      2026-12-12_01
 // @icon         https://cdn.twibooru.org/favicon.svg
 // @downloadURL  https://raw.githubusercontent.com/PixelSpark987/Twilight-Tags/refs/heads/main/Twilight%20Tags.js
 // @updateURL    https://raw.githubusercontent.com/PixelSpark987/Twilight-Tags/refs/heads/main/Twilight%20Tags.js
@@ -500,10 +500,13 @@
                 `***\n`;
         }
 
+        const otherPostsUrl = `https://${currentDomain}/search?q=description%3ATwilight+Tags+-+Stats`;
+        const otherPostsLink = formatLink('other imported posts', otherPostsUrl, currentDomain);
         const scriptLink = formatLink('Twilight Tags', 'https://is.gd/PS987GH', currentDomain);
 
         formattedOutput +=
             `Image imported from ${sitePostLink}\n` +
+            `Also see ${otherPostsLink}\n` +
             `Imported with ${scriptLink}`;
 
         descInput.value = formattedOutput;
@@ -1170,7 +1173,7 @@
 
                         const hasArtistOrCreatorTag = tags.some(tag => {
                             const trimmed = tag.trim().toLowerCase();
-                            return /^(artist|creator|prompter):/i.test(trimmed) || 
+                            return /^(artist|creator|prompter):/i.test(trimmed) ||
                                    ['unknown artist', 'unknown creator', 'unknown prompter', 'anonymous artist'].includes(trimmed);
                         });
 
