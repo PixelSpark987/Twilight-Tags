@@ -2,10 +2,10 @@
 // @name         Twilight Tags
 // @description  Fetches tags, source URL, stats, original description, and direct images from Philomena-based boorus
 // @author       PixelSpark987 - https://is.gd/PS987
-// @version      2026-12-13_01
+// @version      2026-12-13_02
 // @icon         https://cdn.twibooru.org/favicon.svg
-// @downloadURL  https://raw.githubusercontent.com/PixelSpark987/Twilight-Tags/refs/heads/main/Twilight%20Tags.js
-// @updateURL    https://raw.githubusercontent.com/PixelSpark987/Twilight-Tags/refs/heads/main/Twilight%20Tags.js
+// @downloadURL  https://raw.githubusercontent.com/PixelSpark987/Twilight-Tags/refs/heads/main/Twilight-Tags.user.js
+// @updateURL    https://raw.githubusercontent.com/PixelSpark987/Twilight-Tags/refs/heads/main/Twilight-Tags.user.js
 // @namespace    http://tampermonkey.net/
 // @grant        GM_xmlhttpRequest
 // @match        *://derpibooru.org/*
